@@ -1,0 +1,715 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aoe2-rts.local/protocol/ai_v1.schema.json",
+  "title": "AoE2 RTS AI Protocol v1",
+  "description": "HTTP JSON contract between Godot game and external AI service.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/tick_request"
+    },
+    {
+      "$ref": "#/$defs/tick_response"
+    },
+    {
+      "$ref": "#/$defs/tick_batch_request"
+    },
+    {
+      "$ref": "#/$defs/tick_batch_response"
+    }
+  ],
+  "$defs": {
+    "protocol_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "vec2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "economy": {
+      "type": "object",
+      "required": [
+        "food",
+        "wood",
+        "gold",
+        "pop_used",
+        "pop_cap"
+      ],
+      "properties": {
+        "food": {
+          "type": "integer"
+        },
+        "wood": {
+          "type": "integer"
+        },
+        "gold": {
+          "type": "integer"
+        },
+        "pop_used": {
+          "type": "integer"
+        },
+        "pop_reserved": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "pop_cap": {
+          "type": "integer"
+        },
+        "stone": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "derived": {
+      "type": "object",
+      "required": [
+        "own_tc_id",
+        "own_tc_pos",
+        "enemy_tc_id",
+        "enemy_tc_pos",
+        "threat_near_base",
+        "villager_count",
+        "military_count",
+        "incomplete_buildings"
+      ],
+      "properties": {
+        "own_tc_id": {
+          "type": "integer"
+        },
+        "own_tc_pos": {
+          "$ref": "#/$defs/vec2"
+        },
+        "enemy_tc_id": {
+          "type": "integer"
+        },
+        "enemy_tc_pos": {
+          "$ref": "#/$defs/vec2"
+        },
+        "threat_near_base": {
+          "type": "boolean"
+        },
+        "villager_count": {
+          "type": "integer"
+        },
+        "military_count": {
+          "type": "integer"
+        },
+        "incomplete_buildings": {
+          "type": "integer"
+        },
+        "match_time_sec": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": true
+    },
+    "entity_unit": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "def_id",
+        "team",
+        "pos",
+        "hp",
+        "max_hp",
+        "order"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "kind": {
+          "const": "unit"
+        },
+        "def_id": {
+          "type": "string"
+        },
+        "team": {
+          "type": "integer"
+        },
+        "pos": {
+          "$ref": "#/$defs/vec2"
+        },
+        "hp": {
+          "type": "number"
+        },
+        "max_hp": {
+          "type": "number"
+        },
+        "order": {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "MOVE",
+            "GATHER",
+            "BUILD",
+            "ATTACK"
+          ]
+        },
+        "gather_state": {
+          "type": "string"
+        },
+        "carry_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "carry_amount": {
+          "type": "number"
+        },
+        "stuck_frames": {
+          "type": "integer"
+        },
+        "last_resource_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "target_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "entity_building": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "def_id",
+        "team",
+        "pos",
+        "hp",
+        "max_hp",
+        "is_complete",
+        "build_progress",
+        "train_queue_empty"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "kind": {
+          "const": "building"
+        },
+        "def_id": {
+          "type": "string"
+        },
+        "team": {
+          "type": "integer"
+        },
+        "pos": {
+          "$ref": "#/$defs/vec2"
+        },
+        "hp": {
+          "type": "number"
+        },
+        "max_hp": {
+          "type": "number"
+        },
+        "is_complete": {
+          "type": "boolean"
+        },
+        "build_progress": {
+          "type": "number"
+        },
+        "train_queue_empty": {
+          "type": "boolean"
+        },
+        "trainable": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "age_upgrade_reason": {
+          "type": "string"
+        },
+        "technologies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "reason"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "resource_type": {
+          "type": "string",
+          "enum": [
+            "FOOD"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "is_researching": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "entity_resource": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "resource_type",
+        "pos",
+        "amount"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "kind": {
+          "const": "resource"
+        },
+        "resource_type": {
+          "type": "string",
+          "enum": [
+            "FOOD",
+            "WOOD",
+            "GOLD",
+            "STONE",
+            "UNKNOWN"
+          ]
+        },
+        "pos": {
+          "$ref": "#/$defs/vec2"
+        },
+        "amount": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "placement_visibility": {
+      "type": "object",
+      "required": ["origin", "cell_size", "grid_size", "sources"],
+      "properties": {
+        "origin": {"$ref": "#/$defs/vec2"},
+        "cell_size": {"type": "number", "exclusiveMinimum": 0},
+        "grid_size": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {"type": "integer", "minimum": 1}
+        },
+        "sources": {
+          "type": "array",
+          "items": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}
+        }
+      },
+      "additionalProperties": false
+    },
+    "observation": {
+      "type": "object",
+      "required": [
+        "economy",
+        "derived",
+        "entities"
+      ],
+      "properties": {
+        "economy": {
+          "$ref": "#/$defs/economy"
+        },
+        "placement_visibility": {
+          "$ref": "#/$defs/placement_visibility"
+        },
+        "derived": {
+          "$ref": "#/$defs/derived"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/entity_unit"
+              },
+              {
+                "$ref": "#/$defs/entity_building"
+              },
+              {
+                "$ref": "#/$defs/entity_resource"
+              }
+            ]
+          }
+        },
+        "progression": {
+          "$ref": "#/$defs/progression"
+        },
+        "map_bounds": {
+          "type": "object",
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "max": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "seq",
+        "type"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "match_started",
+            "match_ended",
+            "entity_spawned",
+            "entity_destroyed",
+            "building_completed",
+            "resource_depleted",
+            "unit_order_finished"
+          ]
+        },
+        "entity_id": {
+          "type": "integer"
+        },
+        "entity": {
+          "type": "object"
+        },
+        "resource_type": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "command": {
+      "type": "object",
+      "required": [
+        "command_id",
+        "op"
+      ],
+      "properties": {
+        "command_id": {
+          "type": "string"
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "move",
+            "stop",
+            "gather",
+            "build",
+            "attack",
+            "place_building",
+            "train",
+            "noop",
+            "research_age",
+            "cancel_research_age",
+            "research_technology",
+            "cancel_technology"
+          ]
+        },
+        "unit_id": {
+          "type": "integer"
+        },
+        "building_id": {
+          "type": "integer"
+        },
+        "target_id": {
+          "type": "integer"
+        },
+        "building_def_id": {
+          "type": "string"
+        },
+        "unit_def_id": {
+          "type": "string"
+        },
+        "pos": {
+          "$ref": "#/$defs/vec2"
+        },
+        "builder_id": {
+          "type": "integer"
+        },
+        "technology_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "tick_request": {
+      "type": "object",
+      "required": [
+        "protocol_version",
+        "match_id",
+        "team",
+        "tick",
+        "time_sec",
+        "observation"
+      ],
+      "properties": {
+        "protocol_version": {
+          "$ref": "#/$defs/protocol_version"
+        },
+        "match_id": {
+          "type": "string"
+        },
+        "team": {
+          "type": "integer"
+        },
+        "team_label": {
+          "type": "string"
+        },
+        "tick": {
+          "type": "integer"
+        },
+        "time_sec": {
+          "type": "number"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "enemy_team": {
+          "type": "integer"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "observation": {
+          "$ref": "#/$defs/observation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "tick_response": {
+      "type": "object",
+      "required": [
+        "protocol_version",
+        "match_id",
+        "team",
+        "for_tick",
+        "commands"
+      ],
+      "properties": {
+        "protocol_version": {
+          "$ref": "#/$defs/protocol_version"
+        },
+        "match_id": {
+          "type": "string"
+        },
+        "team": {
+          "type": "integer"
+        },
+        "for_tick": {
+          "type": "integer"
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/command"
+          }
+        },
+        "debug": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "category",
+              "message"
+            ],
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "tick_batch_request": {
+      "type": "object",
+      "required": [
+        "protocol_version",
+        "match_id",
+        "requests"
+      ],
+      "properties": {
+        "protocol_version": {
+          "$ref": "#/$defs/protocol_version"
+        },
+        "match_id": {
+          "type": "string"
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "team",
+              "tick",
+              "time_sec",
+              "observation"
+            ],
+            "properties": {
+              "team": {
+                "type": "integer"
+              },
+              "team_label": {
+                "type": "string"
+              },
+              "tick": {
+                "type": "integer"
+              },
+              "time_sec": {
+                "type": "number"
+              },
+              "profile_id": {
+                "type": "string"
+              },
+              "enemy_team": {
+                "type": "integer"
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/event"
+                }
+              },
+              "observation": {
+                "$ref": "#/$defs/observation"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "tick_batch_response": {
+      "type": "object",
+      "required": [
+        "protocol_version",
+        "match_id",
+        "responses"
+      ],
+      "properties": {
+        "protocol_version": {
+          "$ref": "#/$defs/protocol_version"
+        },
+        "match_id": {
+          "type": "string"
+        },
+        "responses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tick_response"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "progression": {
+      "type": "object",
+      "required": [
+        "age"
+      ],
+      "properties": {
+        "age": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "researched_technologies": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "age_research": {
+          "type": "object",
+          "properties": {
+            "from_age": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "target_age": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "elapsed": {
+              "type": "number",
+              "minimum": 0
+            },
+            "duration": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "progress": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "building_id": {
+              "type": "integer"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

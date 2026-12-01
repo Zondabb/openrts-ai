@@ -1,0 +1,27 @@
+# Copy to config.local.toml. Only include settings you want to override.
+# Alternatively set AOE2_LLM_TOKEN and AOE2_AI_TOKEN in the service environment.
+[service]
+# api_token = "game-to-service-bearer-token"
+
+[ai]
+# runtime = "cabinet"
+# legislation_enabled = true
+# worker_mode = "docker"
+# worker_image = "your-registry/cabinet-worker@sha256:<actual-digest>"
+# legislation_max_tokens = 8192
+# legislation_context_tokens = 32768
+# legislation_timeout_sec = 120
+# legislation_max_steps = 24
+
+[llm]
+# model = "your-model"
+# base_url = "https://your-provider.example/v1"
+# token = "upstream-provider-api-token"
+
+# Google Gemini REST API example:
+# backend = "gemini"
+# model = "gemini-flash-latest"
+# base_url = "https://generativelanguage.googleapis.com/v1beta"
+# token = "your-google-api-key"
+# max_tokens = 4096
+# think = false

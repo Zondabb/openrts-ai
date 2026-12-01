@@ -1,0 +1,23 @@
+# Python environments, caches & test artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.legislation_failure_status_tests_*/
+.multi_call_transport_tests_*/
+.strict_agent_review_tests*/
+
+# Runtime logs, legislation sandboxes & local configs (keep secrets out of Git)
+logs/
+legislation_data/
+*.local.toml
+config.ds.toml
+config.myds.toml
+token.txt
+.env
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+*.tmp

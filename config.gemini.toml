@@ -1,0 +1,31 @@
+# Server-owned AI settings. Restart the Python service after changing these.
+# Optional config.local.toml overrides this file; keep secrets in local settings
+# or AOE2_LLM_TOKEN / AOE2_AI_TOKEN environment variables.
+[service]
+host = "127.0.0.1"
+port = 8765
+log_observation = false
+
+[llm]
+backend = "gemini"
+model = "gemini-flash-latest"
+# Native Google Gemini REST API root (:generateContent with X-goog-api-key).
+base_url = "https://generativelanguage.googleapis.com/v1beta"
+max_tokens = 8192
+temperature = 0.2
+timeout_sec = 60
+num_ctx = 8192
+# think = false sends thinkingConfig.thinkingBudget = 0 on native Gemini.
+think = false
+
+[ai]
+runtime = "cabinet"
+legislation_enabled = true
+legislation_dir = "legislation_data"
+worker_mode = "docker"
+worker_image = "cabinet-worker:local@sha256:d6a4fc406795e720a4f854674fdd6ee52aecc842a0966da186e4a82b71e01440"
+worker_timeout_sec = 30
+legislation_max_tokens = 8192
+legislation_context_tokens = 32768
+legislation_timeout_sec = 120
+legislation_max_steps = 24
